@@ -10,15 +10,14 @@ async function main() {
   console.log('📦 Seeding YouTube categories...')
   
   const categories = [
+    // Standard YouTube Categories (Core)
     { id: 1, name: 'Film & Animation' },
     { id: 2, name: 'Autos & Vehicles' },
     { id: 10, name: 'Music' },
     { id: 15, name: 'Pets & Animals' },
     { id: 17, name: 'Sports' },
-    { id: 18, name: 'Short Movies' },
     { id: 19, name: 'Travel & Events' },
     { id: 20, name: 'Gaming' },
-    { id: 21, name: 'Videoblogging' },
     { id: 22, name: 'People & Blogs' },
     { id: 23, name: 'Comedy' },
     { id: 24, name: 'Entertainment' },
@@ -27,6 +26,8 @@ async function main() {
     { id: 27, name: 'Education' },
     { id: 28, name: 'Science & Technology' },
     { id: 29, name: 'Nonprofits & Activism' },
+    
+    // Movie/Show Categories
     { id: 30, name: 'Movies' },
     { id: 31, name: 'Anime/Animation' },
     { id: 32, name: 'Action/Adventure' },
@@ -38,9 +39,27 @@ async function main() {
     { id: 38, name: 'Horror' },
     { id: 39, name: 'Sci-Fi/Fantasy' },
     { id: 40, name: 'Thriller' },
-    { id: 41, name: 'Shorts' },
     { id: 42, name: 'Shows' },
-    { id: 43, name: 'Trailers' }
+    { id: 43, name: 'Trailers' },
+    
+    // Additional/Regional Categories
+    { id: 41, name: 'Shorts' },
+    { id: 44, name: 'Cooking' },
+    { id: 45, name: 'Health & Fitness' },
+    { id: 46, name: 'DIY & Crafts' },
+    { id: 47, name: 'Business & Finance' },
+    { id: 48, name: 'Lifestyle' },
+    { id: 49, name: 'Fashion & Beauty' },
+    { id: 50, name: 'Spirituality' },
+    
+    // Extended Categories for Global Coverage
+    { id: 18, name: 'Short Movies' },
+    { id: 21, name: 'Videoblogging' },
+    { id: 51, name: 'Art & Design' },
+    { id: 52, name: 'History & Culture' },
+    { id: 53, name: 'Nature & Environment' },
+    { id: 54, name: 'Technology Reviews' },
+    { id: 55, name: 'Real Estate' }
   ]
   
   for (const category of categories) {
@@ -92,6 +111,18 @@ async function main() {
     // JP + High-value combinations  
     { category_id: 28, country_code: 'JP', rpm: 6.0, shorts_coef: 0.45 }, // JP Tech
     { category_id: 24, country_code: 'JP', rpm: 3.2, shorts_coef: 0.3 }, // JP Entertainment
+    
+    // Additional Markets
+    { category_id: 0, country_code: 'GB', rpm: 3.2, shorts_coef: 0.4 }, // UK Market
+    { category_id: 0, country_code: 'CA', rpm: 3.0, shorts_coef: 0.4 }, // Canada Market
+    { category_id: 0, country_code: 'AU', rpm: 2.9, shorts_coef: 0.4 }, // Australia Market
+    { category_id: 0, country_code: 'DE', rpm: 2.7, shorts_coef: 0.35 }, // Germany Market
+    
+    // Additional Category-Specific Rates  
+    { category_id: 47, country_code: 'ALL', rpm: 4.5, shorts_coef: 0.4 }, // Business & Finance
+    { category_id: 45, country_code: 'ALL', rpm: 3.5, shorts_coef: 0.35 }, // Health & Fitness
+    { category_id: 26, country_code: 'ALL', rpm: 2.5, shorts_coef: 0.3 }, // Howto & Style
+    { category_id: 1, country_code: 'ALL', rpm: 2.2, shorts_coef: 0.25 }, // Film & Animation
   ]
   
   for (const config of revenueConfigs) {
