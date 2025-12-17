@@ -10,46 +10,46 @@ async function main() {
   console.log('📦 Seeding YouTube categories...')
   
   const categories = [
-    { id: 1, title: 'Film & Animation' },
-    { id: 2, title: 'Autos & Vehicles' },
-    { id: 10, title: 'Music' },
-    { id: 15, title: 'Pets & Animals' },
-    { id: 17, title: 'Sports' },
-    { id: 18, title: 'Short Movies' },
-    { id: 19, title: 'Travel & Events' },
-    { id: 20, title: 'Gaming' },
-    { id: 21, title: 'Videoblogging' },
-    { id: 22, title: 'People & Blogs' },
-    { id: 23, title: 'Comedy' },
-    { id: 24, title: 'Entertainment' },
-    { id: 25, title: 'News & Politics' },
-    { id: 26, title: 'Howto & Style' },
-    { id: 27, title: 'Education' },
-    { id: 28, title: 'Science & Technology' },
-    { id: 29, title: 'Nonprofits & Activism' },
-    { id: 30, title: 'Movies' },
-    { id: 31, title: 'Anime/Animation' },
-    { id: 32, title: 'Action/Adventure' },
-    { id: 33, title: 'Classics' },
-    { id: 34, title: 'Documentary' },
-    { id: 35, title: 'Drama' },
-    { id: 36, title: 'Family' },
-    { id: 37, title: 'Foreign' },
-    { id: 38, title: 'Horror' },
-    { id: 39, title: 'Sci-Fi/Fantasy' },
-    { id: 40, title: 'Thriller' },
-    { id: 41, title: 'Shorts' },
-    { id: 42, title: 'Shows' },
-    { id: 43, title: 'Trailers' }
+    { id: 1, name: 'Film & Animation' },
+    { id: 2, name: 'Autos & Vehicles' },
+    { id: 10, name: 'Music' },
+    { id: 15, name: 'Pets & Animals' },
+    { id: 17, name: 'Sports' },
+    { id: 18, name: 'Short Movies' },
+    { id: 19, name: 'Travel & Events' },
+    { id: 20, name: 'Gaming' },
+    { id: 21, name: 'Videoblogging' },
+    { id: 22, name: 'People & Blogs' },
+    { id: 23, name: 'Comedy' },
+    { id: 24, name: 'Entertainment' },
+    { id: 25, name: 'News & Politics' },
+    { id: 26, name: 'Howto & Style' },
+    { id: 27, name: 'Education' },
+    { id: 28, name: 'Science & Technology' },
+    { id: 29, name: 'Nonprofits & Activism' },
+    { id: 30, name: 'Movies' },
+    { id: 31, name: 'Anime/Animation' },
+    { id: 32, name: 'Action/Adventure' },
+    { id: 33, name: 'Classics' },
+    { id: 34, name: 'Documentary' },
+    { id: 35, name: 'Drama' },
+    { id: 36, name: 'Family' },
+    { id: 37, name: 'Foreign' },
+    { id: 38, name: 'Horror' },
+    { id: 39, name: 'Sci-Fi/Fantasy' },
+    { id: 40, name: 'Thriller' },
+    { id: 41, name: 'Shorts' },
+    { id: 42, name: 'Shows' },
+    { id: 43, name: 'Trailers' }
   ]
   
   for (const category of categories) {
     await prisma.category.upsert({
       where: { id: category.id },
-      update: { title: category.title },
+      update: { name: category.name },
       create: { 
         id: category.id, 
-        title: category.title 
+        name: category.name 
       }
     })
   }
@@ -57,134 +57,106 @@ async function main() {
   console.log(`✅ Seeded ${categories.length} categories`)
   
   // Seed Revenue Master Data
-  // Initial RPM (Revenue Per Mille) configurations
+  // Initial RPM (Revenue Per Mille) configurations  
   console.log('💰 Seeding revenue master configurations...')
   
   const revenueConfigs = [
-    // Global defaults
-    {
-      country_code: null,
-      category_id: null,
-      rpm_min: 0.25,
-      rpm_max: 5.0,
-      rpm_avg: 1.5,
-      notes: 'Global default RPM - general content'
-    },
+    // Global default
+    { category_id: 0, country_code: 'ALL', rpm: 1.5, shorts_coef: 0.3 },
     
     // US Market - Higher RPM
-    {
-      country_code: 'US',
-      category_id: null,
-      rpm_min: 1.0,
-      rpm_max: 10.0,
-      rpm_avg: 3.5,
-      notes: 'US market default - higher ad rates'
-    },
+    { category_id: 0, country_code: 'US', rpm: 3.5, shorts_coef: 0.4 },
     
-    // Japan Market
-    {
-      country_code: 'JP',
-      category_id: null,
-      rpm_min: 0.8,
-      rpm_max: 7.0,
-      rpm_avg: 2.8,
-      notes: 'Japan market default'
-    },
+    // Japan Market  
+    { category_id: 0, country_code: 'JP', rpm: 2.8, shorts_coef: 0.35 },
     
     // High-value categories (global)
-    {
-      country_code: null,
-      category_id: 28, // Science & Technology
-      rpm_min: 2.0,
-      rpm_max: 15.0,
-      rpm_avg: 5.0,
-      notes: 'Tech content - high advertiser demand'
-    },
-    {
-      country_code: null,
-      category_id: 25, // News & Politics  
-      rpm_min: 1.5,
-      rpm_max: 12.0,
-      rpm_avg: 4.0,
-      notes: 'News content - premium advertising'
-    },
-    {
-      country_code: null,
-      category_id: 27, // Education
-      rpm_min: 1.8,
-      rpm_max: 10.0,
-      rpm_avg: 4.2,
-      notes: 'Educational content - high value audience'
-    },
+    { category_id: 28, country_code: 'ALL', rpm: 5.0, shorts_coef: 0.4 }, // Science & Technology
+    { category_id: 25, country_code: 'ALL', rpm: 4.0, shorts_coef: 0.4 }, // News & Politics
+    { category_id: 27, country_code: 'ALL', rpm: 4.2, shorts_coef: 0.5 }, // Education
     
-    // Gaming (global) - Lower RPM due to younger audience
-    {
-      country_code: null,
-      category_id: 20, // Gaming
-      rpm_min: 0.5,
-      rpm_max: 4.0,
-      rpm_avg: 1.2,
-      notes: 'Gaming content - younger demographic'
-    },
+    // Gaming - Lower RPM
+    { category_id: 20, country_code: 'ALL', rpm: 1.2, shorts_coef: 0.2 },
     
-    // Music (global) - Variable RPM
-    {
-      country_code: null,
-      category_id: 10, // Music
-      rpm_min: 0.3,
-      rpm_max: 6.0,
-      rpm_avg: 1.8,
-      notes: 'Music content - copyright and licensing issues'
-    },
+    // Music - Variable RPM
+    { category_id: 10, country_code: 'ALL', rpm: 1.8, shorts_coef: 0.15 },
     
-    // US + Tech (highest RPM combination)
-    {
-      country_code: 'US',
-      category_id: 28, // Science & Technology
-      rpm_min: 3.0,
-      rpm_max: 20.0,
-      rpm_avg: 8.0,
-      notes: 'US tech content - premium rates'
-    },
+    // Entertainment
+    { category_id: 24, country_code: 'ALL', rpm: 2.0, shorts_coef: 0.25 },
     
-    // US + Gaming
-    {
-      country_code: 'US',
-      category_id: 20, // Gaming
-      rpm_min: 0.8,
-      rpm_max: 6.0,
-      rpm_avg: 2.0,
-      notes: 'US gaming content'
-    }
+    // US + High-value combinations
+    { category_id: 28, country_code: 'US', rpm: 8.0, shorts_coef: 0.5 }, // US Tech
+    { category_id: 20, country_code: 'US', rpm: 2.0, shorts_coef: 0.3 }, // US Gaming
+    { category_id: 27, country_code: 'US', rpm: 6.5, shorts_coef: 0.6 }, // US Education
+    
+    // JP + High-value combinations  
+    { category_id: 28, country_code: 'JP', rpm: 6.0, shorts_coef: 0.45 }, // JP Tech
+    { category_id: 24, country_code: 'JP', rpm: 3.2, shorts_coef: 0.3 }, // JP Entertainment
   ]
   
   for (const config of revenueConfigs) {
-    await prisma.revenueMaster.create({
-      data: config
+    await prisma.revenueMaster.upsert({
+      where: { 
+        category_id_country_code: {
+          category_id: config.category_id,
+          country_code: config.country_code
+        }
+      },
+      update: config,
+      create: config
     })
   }
   
   console.log(`✅ Seeded ${revenueConfigs.length} revenue configurations`)
   
-  // Create a test admin user for development
-  console.log('👤 Creating test admin user...')
+  // Create test users for development
+  console.log('👤 Creating test users...')
   
   const bcrypt = require('bcryptjs')
-  const passwordHash = await bcrypt.hash('admin123', 10)
   
+  // Admin user
+  const adminPasswordHash = await bcrypt.hash('admin123', 10)
   await prisma.user.upsert({
     where: { email: 'admin@test.com' },
     update: {},
     create: {
       email: 'admin@test.com',
-      password_hash: passwordHash,
+      password_hash: adminPasswordHash,
       email_verified_at: new Date(),
-      plan_type: 'ADMIN',
-      display_name: 'Test Admin'
+      plan_type: 'admin'
     }
   })
   
-  console.log('✅ Created test admin user (admin@test.com / admin123)')
+  // Pro user
+  const proPasswordHash = await bcrypt.hash('pro123', 10)
+  await prisma.user.upsert({
+    where: { email: 'pro@test.com' },
+    update: {},
+    create: {
+      email: 'pro@test.com',
+      password_hash: proPasswordHash,
+      email_verified_at: new Date(),
+      plan_type: 'pro'
+    }
+  })
+  
+  // Free user
+  const freePasswordHash = await bcrypt.hash('free123', 10)
+  await prisma.user.upsert({
+    where: { email: 'free@test.com' },
+    update: {},
+    create: {
+      email: 'free@test.com',
+      password_hash: freePasswordHash,
+      email_verified_at: new Date(),
+      plan_type: 'free'
+    }
+  })
+  
+  console.log('✅ Created test users:')
+  console.log('  - admin@test.com / admin123 (admin)')
+  console.log('  - pro@test.com / pro123 (pro)')
+  console.log('  - free@test.com / free123 (free)')
   
   console.log('🎉 Database seeding completed!')
 }
