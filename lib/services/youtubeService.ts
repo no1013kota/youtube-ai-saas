@@ -400,7 +400,7 @@ export class YouTubeService {
    * Private helper method for all YouTube API calls
    */
   private async makeApiCall<T>(
-    apiCall: () => Promise<{ data: T }>,
+    apiCall: () => Promise<any>,
     operation: keyof typeof YOUTUBE_API_QUOTAS,
     retryCount = 0
   ): Promise<T> {
