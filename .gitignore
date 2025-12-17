@@ -34,7 +34,8 @@ yarn-error.log*
 next-env.d.ts
 
 # CCPM - Local workspace files
-.claude/epics/
+.claude/epics/*
+!.claude/epics/youtube_list_and_search/updates/
 
 # Local settings
 .claude/settings.local.json
