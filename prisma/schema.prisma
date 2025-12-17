@@ -34,6 +34,13 @@ model Channel {
   favorites        Favorite[]
   added_by_user    User? @relation(fields: [added_by_user_id], references: [id])
 
+  // Performance indexes for dashboard and Pro filtering
+  @@index([handle_norm])           // Handle-based search
+  @@index([title])                 // Title search functionality  
+  @@index([country_code])          // Pro filtering by country
+  @@index([published_at])          // Channel age filtering
+  @@index([country_code, published_at]) // Combined Pro filtering
+  
   @@map("channels")
 }
 
@@ -59,6 +66,18 @@ model ChannelMetrics {
   channel                Channel @relation(fields: [channel_id], references: [id], onDelete: Cascade)
   primary_category       Category? @relation(fields: [primary_category_id], references: [id])
 
+  // Performance indexes for dashboard sorting and Pro filtering
+  @@index([subscriber_count])        // Dashboard sorting
+  @@index([view_count])             // Dashboard sorting
+  @@index([video_count])            // Dashboard sorting
+  @@index([rate_subscribers_30d])   // Pro growth filtering
+  @@index([est_revenue_30d])        // Pro revenue filtering
+  @@index([primary_category_id])    // Pro category filtering
+  @@index([is_shorts_channel])      // Pro content type filtering
+  @@index([calculated_at])          // Freshness verification
+  @@index([subscriber_count, view_count])  // Multi-column dashboard sorting
+  @@index([rate_subscribers_30d, est_revenue_30d])  // Combined Pro filtering
+  
   @@map("channel_metrics")
 }
 
@@ -77,6 +96,8 @@ model ChannelDailyStats {
   channel           Channel @relation(fields: [channel_id], references: [id], onDelete: Cascade)
 
   @@unique([channel_id, date])
+  @@index([channel_id, date])       // Time-series queries
+  @@index([date])                   // Date-based aggregations
   @@map("channel_daily_stats")
 }
 
@@ -100,6 +121,13 @@ model Video {
   channel         Channel @relation(fields: [channel_id], references: [id], onDelete: Cascade)
   category        Category? @relation(fields: [category_id], references: [id])
 
+  // Performance indexes for video queries
+  @@index([channel_id, published_at]) // Channel video timeline
+  @@index([published_at])             // Global video timeline
+  @@index([category_id])              // Category-based filtering
+  @@index([is_short])                 // Shorts vs regular videos
+  @@index([view_count])               // Popular videos
+  
   @@map("videos")
 }
 
@@ -123,6 +151,9 @@ model Hashtag {
   // Relations
   channels   ChannelHashtag[]
 
+  // Performance indexes for hashtag search  
+  @@index([tag])                     // Hashtag search and lookup
+  
   @@map("hashtags")
 }
 
@@ -137,6 +168,8 @@ model ChannelHashtag {
   hashtag     Hashtag @relation(fields: [hashtag_id], references: [id], onDelete: Cascade)
 
   @@unique([channel_id, hashtag_id])
+  @@index([channel_id])              // Hashtags for a channel
+  @@index([hashtag_id])              // Channels for a hashtag
   @@map("channel_hashtags")
 }
 
