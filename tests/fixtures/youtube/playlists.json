@@ -1,0 +1,143 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "etag": "test-etag-playlist-789",
+  "nextPageToken": "CAUQAA",
+  "pageInfo": {
+    "totalResults": 3895,
+    "resultsPerPage": 50
+  },
+  "items": [
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "test-playlist-item-1",
+      "id": "UU_x5XG1OV2P6uZZ5FSM9TtwQqVlJi-4N",
+      "snippet": {
+        "publishedAt": "2024-05-14T17:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Google I/O 2024 Keynote",
+        "description": "Join us for the Google I/O 2024 keynote where we will showcase the latest innovations in AI, Android, Chrome, and more.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 0,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "XEzRZ35urlk"
+        },
+        "videoOwnerChannelTitle": "Google for Developers",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "XEzRZ35urlk",
+        "startAt": "PT0S",
+        "endAt": "PT1H52M30S",
+        "note": "",
+        "videoPublishedAt": "2024-05-14T17:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "test-playlist-item-2",
+      "id": "UU_x5XG1OV2P6uZZ5FSM9TtwRrTlKm-5O",
+      "snippet": {
+        "publishedAt": "2024-05-13T15:30:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Building Better Web Apps with Angular",
+        "description": "Learn the latest Angular features and best practices for building modern web applications.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 1,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "Kj5QdB8-8Xc"
+        },
+        "videoOwnerChannelTitle": "Google for Developers",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "Kj5QdB8-8Xc",
+        "startAt": "PT0S",
+        "endAt": "PT45M12S",
+        "note": "",
+        "videoPublishedAt": "2024-05-13T15:30:00Z"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "test-playlist-item-3",
+      "id": "UU_x5XG1OV2P6uZZ5FSM9TtwSsJkLn-6P",
+      "snippet": {
+        "publishedAt": "2024-05-12T12:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Chrome DevTools New Features",
+        "description": "Discover the latest Chrome DevTools features to improve your debugging and development workflow.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 2,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "nDVpBaC8-0Q"
+        },
+        "videoOwnerChannelTitle": "Google for Developers",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "nDVpBaC8-0Q",
+        "startAt": "PT0S",
+        "endAt": "PT23M45S",
+        "note": "",
+        "videoPublishedAt": "2024-05-12T12:00:00Z"
+      }
+    }
+  ]
+}

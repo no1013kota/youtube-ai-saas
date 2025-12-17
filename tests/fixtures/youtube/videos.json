@@ -1,0 +1,184 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "test-etag-videos-456",
+  "pageInfo": {
+    "totalResults": 3,
+    "resultsPerPage": 50
+  },
+  "items": [
+    {
+      "id": "XEzRZ35urlk",
+      "snippet": {
+        "publishedAt": "2024-05-14T17:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Google I/O 2024 Keynote",
+        "description": "Join us for the Google I/O 2024 keynote where we will showcase the latest innovations in AI, Android, Chrome, and more. Watch as we unveil new tools and features that will help developers create amazing experiences.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/XEzRZ35urlk/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "tags": [
+          "Google I/O",
+          "Google",
+          "AI",
+          "Android",
+          "Chrome",
+          "Keynote",
+          "2024",
+          "Developers",
+          "Technology"
+        ],
+        "categoryId": "28",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT1H52M30S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "true",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "1456789",
+        "likeCount": "45123",
+        "favoriteCount": "0",
+        "commentCount": "5678"
+      }
+    },
+    {
+      "id": "Kj5QdB8-8Xc",
+      "snippet": {
+        "publishedAt": "2024-05-13T15:30:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Building Better Web Apps with Angular",
+        "description": "Learn the latest Angular features and best practices for building modern web applications. This comprehensive tutorial covers Angular 18 features, performance optimization, and deployment strategies.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/Kj5QdB8-8Xc/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "tags": [
+          "Angular",
+          "Web Development",
+          "JavaScript",
+          "Frontend",
+          "Google",
+          "Tutorial",
+          "Programming"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT45M12S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "true",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "89456",
+        "likeCount": "3421",
+        "favoriteCount": "0",
+        "commentCount": "234"
+      }
+    },
+    {
+      "id": "nDVpBaC8-0Q",
+      "snippet": {
+        "publishedAt": "2024-05-12T12:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Chrome DevTools New Features",
+        "description": "Discover the latest Chrome DevTools features to improve your debugging and development workflow. Learn about performance profiling, network analysis, and accessibility auditing.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/nDVpBaC8-0Q/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Google for Developers",
+        "tags": [
+          "Chrome DevTools",
+          "Debugging",
+          "Web Development",
+          "Performance",
+          "Chrome",
+          "Developer Tools"
+        ],
+        "categoryId": "27",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en"
+      },
+      "contentDetails": {
+        "duration": "PT23M45S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "67890",
+        "likeCount": "2345",
+        "favoriteCount": "0",
+        "commentCount": "123"
+      }
+    }
+  ]
+}

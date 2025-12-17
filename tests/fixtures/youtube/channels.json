@@ -1,0 +1,124 @@
+{
+  "kind": "youtube#channelListResponse",
+  "etag": "test-etag-channels-123",
+  "pageInfo": {
+    "totalResults": 5,
+    "resultsPerPage": 50
+  },
+  "items": [
+    {
+      "id": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+      "snippet": {
+        "title": "Google for Developers",
+        "description": "Subscribe to our YouTube channel for updates on the latest developer tools, resources, and events!",
+        "customUrl": "@GoogleforDevelopers",
+        "publishedAt": "2007-05-23T00:34:43Z",
+        "thumbnails": {
+          "default": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZ7YuvKUznzKrkmEk-T2xN_xE5H0MkFOPWh-5Hj=s88-c-k-c0x00ffffff-no-rj",
+            "width": 88,
+            "height": 88
+          },
+          "medium": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZ7YuvKUznzKrkmEk-T2xN_xE5H0MkFOPWh-5Hj=s240-c-k-c0x00ffffff-no-rj",
+            "width": 240,
+            "height": 240
+          },
+          "high": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZ7YuvKUznzKrkmEk-T2xN_xE5H0MkFOPWh-5Hj=s800-c-k-c0x00ffffff-no-rj",
+            "width": 800,
+            "height": 800
+          }
+        },
+        "country": "US"
+      },
+      "statistics": {
+        "viewCount": "238429619",
+        "subscriberCount": "2340000",
+        "hiddenSubscriberCount": false,
+        "videoCount": "3895"
+      },
+      "contentDetails": {
+        "relatedPlaylists": {
+          "uploads": "UU_x5XG1OV2P6uZZ5FSM9Ttw"
+        }
+      }
+    },
+    {
+      "id": "UCvjgXvBlbQiydffZU7m1_aw",
+      "snippet": {
+        "title": "The Coding Train",
+        "description": "All aboard! The Coding Train is on its way with creative coding video tutorials on subjects ranging from the basics of programming languages like JavaScript to algorithmic art, machine learning, simulation, generative poetry, and more.",
+        "customUrl": "@thecodingtrain",
+        "publishedAt": "2006-07-11T22:01:05Z",
+        "thumbnails": {
+          "default": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZK-XZCk91Yn9eSHzqrJzuD4SnkQgOdpKwZWaZjjQ=s88-c-k-c0x00ffffff-no-rj",
+            "width": 88,
+            "height": 88
+          },
+          "medium": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZK-XZCk91Yn9eSHzqrJzuD4SnkQgOdpKwZWaZjjQ=s240-c-k-c0x00ffffff-no-rj",
+            "width": 240,
+            "height": 240
+          },
+          "high": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKZK-XZCk91Yn9eSHzqrJzuD4SnkQgOdpKwZWaZjjQ=s800-c-k-c0x00ffffff-no-rj",
+            "width": 800,
+            "height": 800
+          }
+        },
+        "country": "US"
+      },
+      "statistics": {
+        "viewCount": "42789123",
+        "subscriberCount": "1560000",
+        "hiddenSubscriberCount": false,
+        "videoCount": "2104"
+      },
+      "contentDetails": {
+        "relatedPlaylists": {
+          "uploads": "UUvjgXvBlbQiydffZU7m1_aw"
+        }
+      }
+    },
+    {
+      "id": "UC8butISFwT-Wl7EV0hUK0BQ",
+      "snippet": {
+        "title": "freeCodeCamp.org",
+        "description": "Learn to code for free.",
+        "customUrl": "@freecodecamp",
+        "publishedAt": "2014-12-18T18:45:41Z",
+        "thumbnails": {
+          "default": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKa0QUcEPyR6l9-0YCjXR3T8JY5x-lL7a1oQ1Z2i=s88-c-k-c0x00ffffff-no-rj",
+            "width": 88,
+            "height": 88
+          },
+          "medium": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKa0QUcEPyR6l9-0YCjXR3T8JY5x-lL7a1oQ1Z2i=s240-c-k-c0x00ffffff-no-rj",
+            "width": 240,
+            "height": 240
+          },
+          "high": {
+            "url": "https://yt3.ggpht.com/ytc/APkrFKa0QUcEPyR6l9-0YCjXR3T8JY5x-lL7a1oQ1Z2i=s800-c-k-c0x00ffffff-no-rj",
+            "width": 800,
+            "height": 800
+          }
+        },
+        "country": "US"
+      },
+      "statistics": {
+        "viewCount": "156789456",
+        "subscriberCount": "7890000",
+        "hiddenSubscriberCount": false,
+        "videoCount": "1234"
+      },
+      "contentDetails": {
+        "relatedPlaylists": {
+          "uploads": "UU8butISFwT-Wl7EV0hUK0BQ"
+        }
+      }
+    }
+  ]
+}
