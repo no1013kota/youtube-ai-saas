@@ -216,5 +216,6 @@ model Favorite {
   channel    Channel  @relation(fields: [channel_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, channel_id])
+  @@index([user_id, created_at])    // User's favorites chronologically sorted
   @@map("favorites")
 }
