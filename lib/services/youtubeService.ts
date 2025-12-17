@@ -1,594 +1,357 @@
-import { google } from 'googleapis';
-import {
-  createYouTubeConfig,
-  YouTubeQuotaTracker,
-  YOUTUBE_BATCH_SIZES,
-  YOUTUBE_RATE_LIMITS,
-  YOUTUBE_API_QUOTAS,
-} from '../config/youtube';
-import {
-  YouTubeChannelResponse,
-  YouTubeSearchResponse,
-  YouTubeVideoResponse,
-  YouTubePlaylistItemResponse,
-  ChannelLookupResult,
-  ChannelStatsResult,
-  VideoResult,
-  PlaylistItemResult,
-  YouTubeServiceError,
-  YouTubeServiceOptions,
-  BatchResult,
-  HandleSearchResult,
-  ParsedDuration,
-} from '../types/youtube';
+/**
+ * YouTube Data API v3 Integration Service
+ * 
+ * This service provides functions to interact with the YouTube Data API v3
+ * with proper error handling, quota tracking, and exponential backoff.
+ */
+
+import { getQuotaTracker, recordQuotaUsage, canMakeYouTubeRequest } from '../utils/quota';
+
+// Types for YouTube API responses
+export interface YouTubeAPIError {
+  code: number;
+  message: string;
+  errors: Array<{
+    message: string;
+    domain: string;
+    reason: string;
+  }>;
+}
+
+export interface YouTubeChannelResponse {
+  kind: string;
+  etag: string;
+  pageInfo: {
+    totalResults: number;
+    resultsPerPage: number;
+  };
+  items: Array<{
+    id: string;
+    snippet: {
+      title: string;
+      description: string;
+      customUrl?: string;
+      publishedAt: string;
+      thumbnails: {
+        default: { url: string };
+        medium: { url: string };
+        high: { url: string };
+      };
+    };
+    statistics: {
+      viewCount: string;
+      subscriberCount: string;
+      videoCount: string;
+    };
+    contentDetails: {
+      relatedPlaylists: {
+        uploads: string;
+      };
+    };
+  }>;
+}
+
+export interface YouTubeVideoResponse {
+  kind: string;
+  etag: string;
+  pageInfo: {
+    totalResults: number;
+    resultsPerPage: number;
+  };
+  items: Array<{
+    id: string;
+    snippet: {
+      title: string;
+      description: string;
+      channelId: string;
+      publishedAt: string;
+      thumbnails: {
+        default: { url: string };
+        medium: { url: string };
+        high: { url: string };
+      };
+      tags?: string[];
+    };
+    statistics: {
+      viewCount: string;
+      likeCount: string;
+      commentCount: string;
+    };
+    contentDetails: {
+      duration: string;
+    };
+  }>;
+}
+
+export interface YouTubePlaylistResponse {
+  kind: string;
+  etag: string;
+  nextPageToken?: string;
+  pageInfo: {
+    totalResults: number;
+    resultsPerPage: number;
+  };
+  items: Array<{
+    id: string;
+    snippet: {
+      playlistId: string;
+      title: string;
+      description: string;
+      publishedAt: string;
+      resourceId: {
+        kind: string;
+        videoId: string;
+      };
+    };
+  }>;
+}
+
+export interface RetryConfig {
+  maxRetries: number;
+  baseDelayMs: number;
+  maxDelayMs: number;
+  exponentialBase: number;
+}
+
+export class YouTubeServiceError extends Error {
+  constructor(
+    public code: number,
+    message: string,
+    public reason?: string,
+    public domain?: string
+  ) {
+    super(message);
+    this.name = 'YouTubeServiceError';
+  }
+}
 
 /**
- * YouTube Data API v3 Service
- * Provides functions for channel lookup, bulk statistics, playlist items, and video details
- * Implements quota tracking, exponential backoff, and comprehensive error handling
+ * YouTube Data API v3 Service Class
  */
 export class YouTubeService {
-  private youtube;
-  private quotaTracker: YouTubeQuotaTracker;
-  private options: YouTubeServiceOptions;
+  private apiKey: string;
+  private baseUrl: string = 'https://www.googleapis.com/youtube/v3';
+  private retryConfig: RetryConfig;
 
-  constructor(options: YouTubeServiceOptions) {
-    this.options = {
-      enableQuotaTracking: true,
-      enableRetries: true,
-      maxRetries: YOUTUBE_RATE_LIMITS.MAX_RETRY_ATTEMPTS,
-      baseDelayMs: YOUTUBE_RATE_LIMITS.BACKOFF_BASE_DELAY_MS,
-      maxDelayMs: YOUTUBE_RATE_LIMITS.BACKOFF_MAX_DELAY_MS,
-      ...options,
+  constructor(apiKey: string, retryConfig?: Partial<RetryConfig>) {
+    this.apiKey = apiKey;
+    this.retryConfig = {
+      maxRetries: 3,
+      baseDelayMs: 1000,
+      maxDelayMs: 30000,
+      exponentialBase: 2,
+      ...retryConfig,
     };
+  }
 
-    this.youtube = google.youtube({
-      version: 'v3',
-      auth: this.options.apiKey,
+  /**
+   * Fetch channels by handle (@username)
+   */
+  async fetchChannelsByHandle(handle: string): Promise<YouTubeChannelResponse> {
+    if (!canMakeYouTubeRequest('channels.list')) {
+      throw new YouTubeServiceError(429, 'Quota exceeded for channels.list operation');
+    }
+
+    const cleanHandle = handle.startsWith('@') ? handle.slice(1) : handle;
+    const url = `${this.baseUrl}/channels`;
+    const params = new URLSearchParams({
+      key: this.apiKey,
+      part: 'snippet,statistics,contentDetails',
+      forHandle: cleanHandle,
     });
 
-    this.quotaTracker = new YouTubeQuotaTracker();
+    return this.makeRequest(`${url}?${params}`, 'channels.list');
   }
 
   /**
-   * Creates a YouTube service instance with API key from Secret Manager
+   * Fetch channel statistics in bulk (up to 50 channels)
    */
-  static async create(options?: Partial<YouTubeServiceOptions>): Promise<YouTubeService> {
-    const config = await createYouTubeConfig(options);
-    return new YouTubeService({ ...config, ...options });
-  }
-
-  /**
-   * Resolves a YouTube handle (@username) to channel information
-   * Uses search API to find the channel by handle
-   */
-  async fetchChannelsByHandle(handle: string): Promise<ChannelLookupResult | null> {
-    try {
-      // Remove @ prefix if present
-      const cleanHandle = handle.startsWith('@') ? handle.slice(1) : handle;
-      
-      // First, try searching for the handle
-      const searchResult = await this.searchChannelByHandle(cleanHandle);
-      
-      if (!searchResult.found) {
-        return null;
-      }
-
-      // Get detailed channel information
-      const channelResponse = await this.makeApiCall<YouTubeChannelResponse>(
-        () => this.youtube.channels.list({
-          part: ['snippet', 'contentDetails'],
-          id: [searchResult.channelId],
-        }),
-        'CHANNELS_LIST'
-      );
-
-      if (!channelResponse.items || channelResponse.items.length === 0) {
-        return null;
-      }
-
-      const channel = channelResponse.items[0];
-      const snippet = channel.snippet!;
-      const contentDetails = channel.contentDetails!;
-
-      return {
-        channelId: channel.id,
-        title: snippet.title,
-        description: snippet.description,
-        thumbnailUrl: snippet.thumbnails?.medium?.url || snippet.thumbnails?.default?.url,
-        customUrl: snippet.customUrl,
-        publishedAt: new Date(snippet.publishedAt),
-        country: snippet.country,
-        uploadsPlaylistId: contentDetails.relatedPlaylists.uploads,
-      };
-    } catch (error) {
-      throw this.handleError(error as Error, 'fetchChannelsByHandle');
+  async fetchChannelStatsBulk(channelIds: string[]): Promise<YouTubeChannelResponse> {
+    if (channelIds.length === 0) {
+      throw new YouTubeServiceError(400, 'Channel IDs array cannot be empty');
     }
-  }
 
-  /**
-   * Fetches channel statistics in bulk (up to 50 channels per request)
-   * Returns subscriber count, view count, and video count for each channel
-   */
-  async fetchChannelStatsBulk(channelIds: string[]): Promise<BatchResult<ChannelStatsResult>> {
-    try {
-      const results: ChannelStatsResult[] = [];
-      const errors: Array<{ id: string; error: YouTubeServiceError }> = [];
-      let quotaUsed = 0;
-      let requestCount = 0;
-
-      // Process channels in batches of 50
-      for (let i = 0; i < channelIds.length; i += YOUTUBE_BATCH_SIZES.CHANNELS) {
-        const batch = channelIds.slice(i, i + YOUTUBE_BATCH_SIZES.CHANNELS);
-
-        try {
-          const response = await this.makeApiCall<YouTubeChannelResponse>(
-            () => this.youtube.channels.list({
-              part: ['statistics'],
-              id: batch,
-            }),
-            'CHANNELS_LIST'
-          );
-
-          quotaUsed += YOUTUBE_API_QUOTAS.CHANNELS_LIST;
-          requestCount++;
-
-          if (response.items) {
-            for (const channel of response.items) {
-              const stats = channel.statistics!;
-              results.push({
-                channelId: channel.id,
-                subscriberCount: BigInt(stats.subscriberCount || '0'),
-                viewCount: BigInt(stats.viewCount),
-                videoCount: BigInt(stats.videoCount),
-                hiddenSubscriberCount: stats.hiddenSubscriberCount,
-                fetchedAt: new Date(),
-              });
-            }
-          }
-
-          // Track channels that weren't found in the response
-          const returnedIds = new Set(response.items?.map(item => item.id) || []);
-          for (const channelId of batch) {
-            if (!returnedIds.has(channelId)) {
-              errors.push({
-                id: channelId,
-                error: this.createError('NOT_FOUND', `Channel ${channelId} not found`, false),
-              });
-            }
-          }
-        } catch (error) {
-          // Add error for all channels in this batch
-          for (const channelId of batch) {
-            errors.push({
-              id: channelId,
-              error: this.handleError(error as Error, 'fetchChannelStatsBulk'),
-            });
-          }
-        }
-      }
-
-      return {
-        results,
-        errors,
-        quotaUsed,
-        requestCount,
-      };
-    } catch (error) {
-      throw this.handleError(error as Error, 'fetchChannelStatsBulk');
+    if (channelIds.length > 50) {
+      throw new YouTubeServiceError(400, 'Maximum 50 channel IDs allowed per request');
     }
+
+    if (!canMakeYouTubeRequest('channels.list')) {
+      throw new YouTubeServiceError(429, 'Quota exceeded for channels.list operation');
+    }
+
+    const url = `${this.baseUrl}/channels`;
+    const params = new URLSearchParams({
+      key: this.apiKey,
+      part: 'snippet,statistics,contentDetails',
+      id: channelIds.join(','),
+    });
+
+    return this.makeRequest(`${url}?${params}`, 'channels.list');
   }
 
   /**
-   * Fetches video IDs from a channel's uploads playlist
-   * Returns up to 50 most recent videos by default
+   * Fetch playlist items (video IDs from uploads playlist)
    */
   async fetchPlaylistItems(
-    playlistId: string, 
+    playlistId: string,
     maxResults: number = 50,
     pageToken?: string
-  ): Promise<{ items: PlaylistItemResult[]; nextPageToken?: string }> {
-    try {
-      const response = await this.makeApiCall<YouTubePlaylistItemResponse>(
-        () => this.youtube.playlistItems.list({
-          part: ['snippet', 'contentDetails'],
-          playlistId,
-          maxResults: Math.min(maxResults, YOUTUBE_BATCH_SIZES.PLAYLIST_ITEMS),
-          pageToken,
-        }),
-        'PLAYLIST_ITEMS'
-      );
-
-      if (!response.items) {
-        return { items: [] };
-      }
-
-      const items = response.items.map(item => {
-        const snippet = item.snippet!;
-        return {
-          videoId: snippet.resourceId.videoId,
-          title: snippet.title,
-          publishedAt: new Date(snippet.publishedAt),
-          position: snippet.position,
-        };
-      });
-
-      return {
-        items,
-        nextPageToken: response.nextPageToken,
-      };
-    } catch (error) {
-      throw this.handleError(error as Error, 'fetchPlaylistItems');
-    }
-  }
-
-  /**
-   * Fetches video details in bulk (up to 50 videos per request)
-   * Returns comprehensive video information including statistics and content details
-   */
-  async fetchVideosBulk(videoIds: string[]): Promise<BatchResult<VideoResult>> {
-    try {
-      const results: VideoResult[] = [];
-      const errors: Array<{ id: string; error: YouTubeServiceError }> = [];
-      let quotaUsed = 0;
-      let requestCount = 0;
-
-      // Process videos in batches of 50
-      for (let i = 0; i < videoIds.length; i += YOUTUBE_BATCH_SIZES.VIDEOS) {
-        const batch = videoIds.slice(i, i + YOUTUBE_BATCH_SIZES.VIDEOS);
-
-        try {
-          const response = await this.makeApiCall<YouTubeVideoResponse>(
-            () => this.youtube.videos.list({
-              part: ['snippet', 'statistics', 'contentDetails', 'status'],
-              id: batch,
-            }),
-            'VIDEOS_LIST'
-          );
-
-          quotaUsed += YOUTUBE_API_QUOTAS.VIDEOS_LIST;
-          requestCount++;
-
-          if (response.items) {
-            for (const video of response.items) {
-              const snippet = video.snippet!;
-              const stats = video.statistics!;
-              const contentDetails = video.contentDetails!;
-              const status = video.status!;
-
-              // Skip private or deleted videos
-              if (status.privacyStatus !== 'public') {
-                continue;
-              }
-
-              const duration = this.parseDuration(contentDetails.duration);
-              const isShort = duration.totalSeconds <= 60; // YouTube Shorts are 60 seconds or less
-
-              results.push({
-                videoId: video.id,
-                channelId: snippet.channelId,
-                title: snippet.title,
-                description: snippet.description,
-                publishedAt: new Date(snippet.publishedAt),
-                thumbnailUrl: snippet.thumbnails?.medium?.url || snippet.thumbnails?.default?.url,
-                categoryId: parseInt(snippet.categoryId, 10),
-                durationSeconds: duration.totalSeconds,
-                isShort,
-                viewCount: BigInt(stats.viewCount || '0'),
-                likeCount: stats.likeCount ? BigInt(stats.likeCount) : undefined,
-                commentCount: stats.commentCount ? BigInt(stats.commentCount) : undefined,
-                tags: snippet.tags,
-              });
-            }
-          }
-
-          // Track videos that weren't found in the response
-          const returnedIds = new Set(response.items?.map(item => item.id) || []);
-          for (const videoId of batch) {
-            if (!returnedIds.has(videoId)) {
-              errors.push({
-                id: videoId,
-                error: this.createError('NOT_FOUND', `Video ${videoId} not found or not public`, false),
-              });
-            }
-          }
-        } catch (error) {
-          // Add error for all videos in this batch
-          for (const videoId of batch) {
-            errors.push({
-              id: videoId,
-              error: this.handleError(error as Error, 'fetchVideosBulk'),
-            });
-          }
-        }
-      }
-
-      return {
-        results,
-        errors,
-        quotaUsed,
-        requestCount,
-      };
-    } catch (error) {
-      throw this.handleError(error as Error, 'fetchVideosBulk');
-    }
-  }
-
-  /**
-   * Searches for a channel by handle using the search API
-   * Private helper method for handle resolution
-   */
-  private async searchChannelByHandle(handle: string): Promise<HandleSearchResult> {
-    try {
-      // Try multiple search variations
-      const searchQueries = [
-        `@${handle}`,
-        handle,
-        `"${handle}"`,
-      ];
-
-      for (const query of searchQueries) {
-        const response = await this.makeApiCall<YouTubeSearchResponse>(
-          () => this.youtube.search.list({
-            part: ['snippet'],
-            q: query,
-            type: ['channel'],
-            maxResults: 10,
-          }),
-          'SEARCH'
-        );
-
-        if (response.items && response.items.length > 0) {
-          // Look for exact handle match
-          for (const item of response.items) {
-            const channelTitle = item.snippet.channelTitle.toLowerCase();
-            const searchHandle = handle.toLowerCase();
-            
-            // Check if the channel title matches the handle
-            if (channelTitle.includes(searchHandle) || 
-                item.snippet.title.toLowerCase().includes(searchHandle)) {
-              return {
-                channelId: item.id.channelId!,
-                title: item.snippet.channelTitle,
-                found: true,
-              };
-            }
-          }
-        }
-      }
-
-      return {
-        channelId: '',
-        title: '',
-        found: false,
-      };
-    } catch (error) {
-      console.error(`Error searching for handle ${handle}:`, error);
-      return {
-        channelId: '',
-        title: '',
-        found: false,
-      };
-    }
-  }
-
-  /**
-   * Parses ISO 8601 duration format (PT4M13S) to seconds
-   * Private helper method for video duration parsing
-   */
-  private parseDuration(duration: string): ParsedDuration {
-    const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-    
-    if (!match) {
-      return { hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 };
+  ): Promise<YouTubePlaylistResponse> {
+    if (maxResults > 50) {
+      throw new YouTubeServiceError(400, 'Maximum 50 results allowed per request');
     }
 
-    const hours = parseInt(match[1] || '0', 10);
-    const minutes = parseInt(match[2] || '0', 10);
-    const seconds = parseInt(match[3] || '0', 10);
-    
-    return {
-      hours,
-      minutes,
-      seconds,
-      totalSeconds: hours * 3600 + minutes * 60 + seconds,
-    };
-  }
-
-  /**
-   * Makes an API call with retry logic and quota tracking
-   * Private helper method for all YouTube API calls
-   */
-  private async makeApiCall<T>(
-    apiCall: () => Promise<{ data: T }>,
-    operation: keyof typeof YOUTUBE_API_QUOTAS,
-    retryCount = 0
-  ): Promise<T> {
-    try {
-      const response = await apiCall();
-      
-      if (this.options.enableQuotaTracking) {
-        this.quotaTracker.recordQuotaUsage(operation);
-      }
-      
-      return response.data;
-    } catch (error: any) {
-      const youtubeError = this.handleError(error as Error, operation.toString());
-      
-      // Retry logic for retryable errors
-      if (youtubeError.retryable && 
-          this.options.enableRetries && 
-          retryCount < this.options.maxRetries!) {
-        
-        const delay = Math.min(
-          this.options.baseDelayMs! * Math.pow(2, retryCount),
-          this.options.maxDelayMs!
-        );
-        
-        console.log(`Retrying YouTube API call after ${delay}ms (attempt ${retryCount + 1}/${this.options.maxRetries})`);
-        await this.sleep(delay);
-        
-        return this.makeApiCall(apiCall, operation, retryCount + 1);
-      }
-      
-      throw youtubeError;
-    }
-  }
-
-  /**
-   * Handles and classifies errors from YouTube API calls
-   * Private helper method for error management
-   */
-  private handleError(error: Error, context: string): YouTubeServiceError {
-    const serviceError = error as any;
-    
-    // Extract YouTube API error details
-    const apiError = serviceError?.response?.data?.error || serviceError?.error;
-    const statusCode = serviceError?.response?.status || serviceError?.code;
-    
-    let errorType: YouTubeServiceError['type'] = 'UNKNOWN';
-    let retryable = false;
-    let quotaCost = 0;
-    
-    if (statusCode) {
-      switch (statusCode) {
-        case 400:
-          errorType = 'INVALID_CREDENTIALS';
-          retryable = false;
-          break;
-        case 401:
-          errorType = 'INVALID_CREDENTIALS';
-          retryable = false;
-          break;
-        case 403:
-          if (apiError?.message?.includes('quota')) {
-            errorType = 'QUOTA_EXCEEDED';
-            retryable = false;
-          } else {
-            errorType = 'INVALID_CREDENTIALS';
-            retryable = false;
-          }
-          break;
-        case 404:
-          errorType = 'NOT_FOUND';
-          retryable = false;
-          break;
-        case 429:
-          errorType = 'RATE_LIMITED';
-          retryable = true;
-          break;
-        case 500:
-        case 502:
-        case 503:
-        case 504:
-          errorType = 'NETWORK_ERROR';
-          retryable = true;
-          break;
-      }
-    } else if (error.message?.includes('network') || error.message?.includes('timeout')) {
-      errorType = 'NETWORK_ERROR';
-      retryable = true;
+    if (!canMakeYouTubeRequest('playlistItems.list')) {
+      throw new YouTubeServiceError(429, 'Quota exceeded for playlistItems.list operation');
     }
 
-    const youtubeServiceError = this.createError(
-      errorType,
-      `YouTube API error in ${context}: ${error.message}`,
-      retryable,
-      apiError,
-      quotaCost
-    );
-
-    console.error('YouTube API error:', {
-      context,
-      type: errorType,
-      retryable,
-      statusCode,
-      message: error.message,
-      apiError: apiError?.message,
+    const url = `${this.baseUrl}/playlistItems`;
+    const params = new URLSearchParams({
+      key: this.apiKey,
+      part: 'snippet,contentDetails',
+      playlistId,
+      maxResults: maxResults.toString(),
     });
 
-    return youtubeServiceError;
+    if (pageToken) {
+      params.append('pageToken', pageToken);
+    }
+
+    return this.makeRequest(`${url}?${params}`, 'playlistItems.list');
   }
 
   /**
-   * Creates a structured YouTube service error
-   * Private helper method for error creation
+   * Fetch video details in bulk (up to 50 videos)
    */
-  private createError(
-    type: YouTubeServiceError['type'],
-    message: string,
-    retryable: boolean,
-    originalError?: any,
-    quotaCost = 0
-  ): YouTubeServiceError {
-    const error = new Error(message) as YouTubeServiceError;
-    error.type = type;
-    error.retryable = retryable;
-    error.originalError = originalError;
-    error.quotaCost = quotaCost;
-    return error;
+  async fetchVideosBulk(videoIds: string[]): Promise<YouTubeVideoResponse> {
+    if (videoIds.length === 0) {
+      throw new YouTubeServiceError(400, 'Video IDs array cannot be empty');
+    }
+
+    if (videoIds.length > 50) {
+      throw new YouTubeServiceError(400, 'Maximum 50 video IDs allowed per request');
+    }
+
+    if (!canMakeYouTubeRequest('videos.list')) {
+      throw new YouTubeServiceError(429, 'Quota exceeded for videos.list operation');
+    }
+
+    const url = `${this.baseUrl}/videos`;
+    const params = new URLSearchParams({
+      key: this.apiKey,
+      part: 'snippet,statistics,contentDetails',
+      id: videoIds.join(','),
+    });
+
+    return this.makeRequest(`${url}?${params}`, 'videos.list');
   }
 
   /**
-   * Utility method for sleeping/delaying execution
-   * Private helper method for retry logic
+   * Make HTTP request with retry logic and error handling
    */
-  private sleep(ms: number): Promise<void> {
+  private async makeRequest(
+    url: string,
+    operation: keyof typeof import('../utils/quota').YOUTUBE_QUOTA_COSTS
+  ): Promise<any> {
+    let lastError: Error | null = null;
+
+    for (let attempt = 0; attempt <= this.retryConfig.maxRetries; attempt++) {
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          const error = data.error as YouTubeAPIError;
+          recordQuotaUsage(operation, url, false);
+
+          if (this.shouldRetry(error.code) && attempt < this.retryConfig.maxRetries) {
+            await this.delay(this.calculateDelay(attempt));
+            continue;
+          }
+
+          throw new YouTubeServiceError(
+            error.code,
+            error.message,
+            error.errors?.[0]?.reason,
+            error.errors?.[0]?.domain
+          );
+        }
+
+        recordQuotaUsage(operation, url, true);
+        return data;
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error('Unknown error');
+        recordQuotaUsage(operation, url, false);
+
+        if (this.isNetworkError(error) && attempt < this.retryConfig.maxRetries) {
+          await this.delay(this.calculateDelay(attempt));
+          continue;
+        }
+
+        throw lastError;
+      }
+    }
+
+    throw lastError || new Error('Max retries exceeded');
+  }
+
+  /**
+   * Determine if error should trigger retry
+   */
+  private shouldRetry(statusCode: number): boolean {
+    return statusCode === 429 || statusCode >= 500;
+  }
+
+  /**
+   * Check if error is network-related
+   */
+  private isNetworkError(error: any): boolean {
+    return (
+      error instanceof TypeError ||
+      error.message?.includes('fetch') ||
+      error.message?.includes('network') ||
+      error.code === 'ECONNRESET' ||
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'ETIMEDOUT'
+    );
+  }
+
+  /**
+   * Calculate exponential backoff delay
+   */
+  private calculateDelay(attempt: number): number {
+    const delay = this.retryConfig.baseDelayMs * 
+      Math.pow(this.retryConfig.exponentialBase, attempt);
+    return Math.min(delay, this.retryConfig.maxDelayMs);
+  }
+
+  /**
+   * Promise-based delay
+   */
+  private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
+}
 
-  /**
-   * Gets current quota usage statistics
-   */
-  getQuotaStats() {
-    return this.quotaTracker.getUsageStats();
+// Default service instance factory
+let defaultService: YouTubeService | null = null;
+
+/**
+ * Get or create default YouTube service instance
+ */
+export function getYouTubeService(apiKey?: string): YouTubeService {
+  if (!defaultService) {
+    if (!apiKey) {
+      throw new Error('API key is required to initialize YouTube service');
+    }
+    defaultService = new YouTubeService(apiKey);
   }
-
-  /**
-   * Resets quota tracking counters
-   */
-  resetQuotaTracking() {
-    this.quotaTracker.reset();
-  }
-}
-
-// Export convenience functions for easier usage
-
-/**
- * Creates a YouTube service instance with default configuration
- */
-export async function createYouTubeService(options?: Partial<YouTubeServiceOptions>): Promise<YouTubeService> {
-  return YouTubeService.create(options);
+  return defaultService;
 }
 
 /**
- * Convenience function to fetch a single channel by handle
+ * Reset the default service (useful for testing)
  */
-export async function fetchChannelByHandle(handle: string): Promise<ChannelLookupResult | null> {
-  const service = await createYouTubeService();
-  return service.fetchChannelsByHandle(handle);
-}
-
-/**
- * Convenience function to fetch channel statistics in bulk
- */
-export async function fetchChannelStatsBulk(channelIds: string[]): Promise<BatchResult<ChannelStatsResult>> {
-  const service = await createYouTubeService();
-  return service.fetchChannelStatsBulk(channelIds);
-}
-
-/**
- * Convenience function to fetch playlist items
- */
-export async function fetchPlaylistItems(playlistId: string, maxResults?: number): Promise<{ items: PlaylistItemResult[]; nextPageToken?: string }> {
-  const service = await createYouTubeService();
-  return service.fetchPlaylistItems(playlistId, maxResults);
-}
-
-/**
- * Convenience function to fetch video details in bulk
- */
-export async function fetchVideosBulk(videoIds: string[]): Promise<BatchResult<VideoResult>> {
-  const service = await createYouTubeService();
-  return service.fetchVideosBulk(videoIds);
+export function resetYouTubeService(): void {
+  defaultService = null;
 }
