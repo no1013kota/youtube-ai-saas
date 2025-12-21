@@ -40,6 +40,8 @@ model Channel {
   @@index([country_code])          // Pro filtering by country
   @@index([published_at])          // Channel age filtering
   @@index([country_code, published_at]) // Combined Pro filtering
+  @@index([added_by_user_id])      // User-added channels
+  @@index([updated_at])            // Data freshness queries
   
   @@map("channels")
 }
@@ -77,6 +79,10 @@ model ChannelMetrics {
   @@index([calculated_at])          // Freshness verification
   @@index([subscriber_count, view_count])  // Multi-column dashboard sorting
   @@index([rate_subscribers_30d, est_revenue_30d])  // Combined Pro filtering
+  @@index([subscriber_count(sort: Desc)])    // Optimized descending subscriber sort
+  @@index([view_count(sort: Desc)])         // Optimized descending view sort
+  @@index([primary_category_id, subscriber_count(sort: Desc)]) // Category + subscriber sorting
+  @@index([is_shorts_channel, subscriber_count(sort: Desc)]) // Shorts filter + subscriber sorting
   
   @@map("channel_metrics")
 }
@@ -127,6 +133,10 @@ model Video {
   @@index([category_id])              // Category-based filtering
   @@index([is_short])                 // Shorts vs regular videos
   @@index([view_count])               // Popular videos
+  @@index([channel_id, published_at(sort: Desc)]) // Optimized channel video timeline
+  @@index([view_count(sort: Desc)])   // Optimized popular video sorting
+  @@index([published_at(sort: Desc)]) // Optimized chronological sorting
+  @@index([channel_id, view_count(sort: Desc)]) // Channel's most popular videos
   
   @@map("videos")
 }
@@ -170,6 +180,7 @@ model ChannelHashtag {
   @@unique([channel_id, hashtag_id])
   @@index([channel_id])              // Hashtags for a channel
   @@index([hashtag_id])              // Channels for a hashtag
+  @@index([hashtag_id, channel_id])  // Optimized hashtag to channel mapping
   @@map("channel_hashtags")
 }
 
@@ -217,5 +228,7 @@ model Favorite {
 
   @@unique([user_id, channel_id])
   @@index([user_id, created_at])    // User's favorites chronologically sorted
+  @@index([user_id, created_at(sort: Desc)]) // Optimized user favorites by newest first
+  @@index([channel_id])             // Channel popularity by favorite count
   @@map("favorites")
 }
