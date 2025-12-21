@@ -8,6 +8,184 @@ import { formatChannelListItem, formatChannelDetail } from '@/lib/api/responseFo
 const prisma = new PrismaClient();
 
 describe('Channel API Endpoints', () => {
+  describe('Pro Tier Feature Tests', () => {
+    describe('Query Parameter Validation', () => {
+      it('should validate Pro filter parameters', () => {
+        const { ChannelsQuerySchema } = require('@/lib/types/api');
+
+        // Valid Pro parameters
+        const validQuery = {
+          country: 'US',
+          category: 10,
+          min_subscribers: 1000,
+          max_subscribers: 100000,
+          min_videos: 10,
+          max_videos: 1000,
+          published_from: '2023-01-01',
+          published_to: '2023-12-31',
+          hashtags: 'gaming,tech',
+          limit: 20,
+          sort: 'subscriber_count',
+          order: 'desc'
+        };
+
+        const result = ChannelsQuerySchema.safeParse(validQuery);
+        expect(result.success).toBe(true);
+      });
+
+      it('should reject invalid country codes', () => {
+        const { ChannelsQuerySchema } = require('@/lib/types/api');
+
+        const invalidQuery = {
+          country: 'INVALID',
+          limit: 20,
+          sort: 'subscriber_count',
+          order: 'desc'
+        };
+
+        const result = ChannelsQuerySchema.safeParse(invalidQuery);
+        expect(result.success).toBe(false);
+      });
+
+      it('should reject invalid date formats', () => {
+        const { ChannelsQuerySchema } = require('@/lib/types/api');
+
+        const invalidQuery = {
+          published_from: 'invalid-date',
+          limit: 20,
+          sort: 'subscriber_count',
+          order: 'desc'
+        };
+
+        const result = ChannelsQuerySchema.safeParse(invalidQuery);
+        expect(result.success).toBe(false);
+      });
+
+      it('should reject negative subscriber ranges', () => {
+        const { ChannelsQuerySchema } = require('@/lib/types/api');
+
+        const invalidQuery = {
+          min_subscribers: -1,
+          limit: 20,
+          sort: 'subscriber_count',
+          order: 'desc'
+        };
+
+        const result = ChannelsQuerySchema.safeParse(invalidQuery);
+        expect(result.success).toBe(false);
+      });
+    });
+
+    describe('Hashtag AND Logic Tests', () => {
+      it('should parse hashtags correctly', () => {
+        const { parseHashtags } = require('@/src/lib/api/proQueryBuilder');
+
+        expect(parseHashtags('gaming,tech,youtube')).toEqual(['gaming', 'tech', 'youtube']);
+        expect(parseHashtags('#gaming,#tech')).toEqual(['gaming', 'tech']);
+        expect(parseHashtags(' gaming , tech ')).toEqual(['gaming', 'tech']);
+        expect(parseHashtags('')).toEqual([]);
+        expect(parseHashtags(undefined)).toEqual([]);
+      });
+
+      it('should handle empty hashtag strings', () => {
+        const { parseHashtags } = require('@/src/lib/api/proQueryBuilder');
+
+        expect(parseHashtags('gaming,,tech')).toEqual(['gaming', 'tech']);
+        expect(parseHashtags(',gaming,tech,')).toEqual(['gaming', 'tech']);
+      });
+    });
+
+    describe('Pro Query Builder Tests', () => {
+      it('should build correct where clause for basic filters', () => {
+        const { buildChannelWhereClause } = require('@/src/lib/api/proQueryBuilder');
+
+        const query = {
+          q: 'test',
+          country: 'US',
+          limit: 20,
+          sort: 'subscriber_count' as const,
+          order: 'desc' as const
+        };
+
+        const where = buildChannelWhereClause(query);
+
+        expect(where.OR).toHaveLength(2); // title and handle search
+        expect(where.country_code).toBe('US');
+      });
+
+      it('should build correct where clause for subscriber range', () => {
+        const { buildChannelWhereClause } = require('@/src/lib/api/proQueryBuilder');
+
+        const query = {
+          min_subscribers: 1000,
+          max_subscribers: 100000,
+          limit: 20,
+          sort: 'subscriber_count' as const,
+          order: 'desc' as const
+        };
+
+        const where = buildChannelWhereClause(query);
+
+        expect(where.metrics).toHaveProperty('subscriber_count');
+        expect(where.metrics.subscriber_count.gte).toBe(BigInt(1000));
+        expect(where.metrics.subscriber_count.lte).toBe(BigInt(100000));
+      });
+
+      it('should build correct where clause for video range', () => {
+        const { buildChannelWhereClause } = require('@/src/lib/api/proQueryBuilder');
+
+        const query = {
+          min_videos: 10,
+          max_videos: 1000,
+          limit: 20,
+          sort: 'subscriber_count' as const,
+          order: 'desc' as const
+        };
+
+        const where = buildChannelWhereClause(query);
+
+        expect(where.metrics).toHaveProperty('video_count');
+        expect(where.metrics.video_count.gte).toBe(BigInt(10));
+        expect(where.metrics.video_count.lte).toBe(BigInt(1000));
+      });
+
+      it('should build correct where clause for date range', () => {
+        const { buildChannelWhereClause } = require('@/src/lib/api/proQueryBuilder');
+
+        const query = {
+          published_from: '2023-01-01',
+          published_to: '2023-12-31',
+          limit: 20,
+          sort: 'subscriber_count' as const,
+          order: 'desc' as const
+        };
+
+        const where = buildChannelWhereClause(query);
+
+        expect(where.published_at).toHaveProperty('gte');
+        expect(where.published_at).toHaveProperty('lte');
+      });
+
+      it('should build correct orderBy for different sort fields', () => {
+        const { buildChannelOrderBy } = require('@/src/lib/api/proQueryBuilder');
+
+        const subscriberOrder = buildChannelOrderBy('subscriber_count', 'desc');
+        expect(subscriberOrder[0]).toHaveProperty('metrics');
+        expect(subscriberOrder[0].metrics).toHaveProperty('subscriber_count', 'desc');
+
+        const viewOrder = buildChannelOrderBy('view_count', 'asc');
+        expect(viewOrder[0].metrics).toHaveProperty('view_count', 'asc');
+
+        const videoOrder = buildChannelOrderBy('video_count', 'desc');
+        expect(videoOrder[0].metrics).toHaveProperty('video_count', 'desc');
+
+        const publishedOrder = buildChannelOrderBy('published_at', 'asc');
+        expect(publishedOrder[0]).toHaveProperty('published_at', 'asc');
+      });
+    });
+  });
+
+  describe('Channel API Endpoints', () => {
   describe('GET /api/channels', () => {
     it('should return formatted channel list', async () => {
       // Mock channel data for testing

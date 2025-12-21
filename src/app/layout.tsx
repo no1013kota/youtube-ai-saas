@@ -1,6 +1,8 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import { AppHeader } from '@/components/layout/AppHeader'
+import { SessionProvider } from '@/components/providers/SessionProvider'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -17,7 +19,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.className}>
       <body className="min-h-screen bg-gray-50 text-gray-900">
-        <main>{children}</main>
+        <SessionProvider>
+          <AppHeader />
+          <main>{children}</main>
+        </SessionProvider>
       </body>
     </html>
   )

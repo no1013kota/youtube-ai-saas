@@ -50,6 +50,10 @@ export const ChannelsQuerySchema = PaginationQuerySchema.merge(SortQuerySchema).
     category: z.coerce.number().min(1).optional(), // Pro feature
     min_subscribers: z.coerce.number().min(0).optional(), // Pro feature
     max_subscribers: z.coerce.number().min(0).optional(), // Pro feature
+    min_videos: z.coerce.number().min(0).optional(), // Pro feature
+    max_videos: z.coerce.number().min(0).optional(), // Pro feature
+    published_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // Pro feature
+    published_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // Pro feature
     hashtags: z.string().optional(), // Pro feature - comma separated for AND logic
   })
 );
@@ -142,6 +146,7 @@ export const PRO_FEATURES = {
   COUNTRY_FILTER: 'country',
   CATEGORY_FILTER: 'category',
   SUBSCRIBER_RANGE: 'subscriber_range',
+  VIDEO_RANGE: 'video_range',
   HASHTAG_FILTER: 'hashtags',
   DATE_RANGE: 'date_range',
 } as const;

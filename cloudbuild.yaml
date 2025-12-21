@@ -1,37 +1,30 @@
-# Cloud Build configuration for YouTube Analytics SaaS
-# This file defines the build and deployment process for Google Cloud Run
-
 steps:
   # Step 1: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: 
+    args:
       - 'build'
       - '--target=runner'
-      - '--tag=gcr.io/$PROJECT_ID/youtube-analytics-saas:$COMMIT_SHA'
-      - '--tag=gcr.io/$PROJECT_ID/youtube-analytics-saas:latest'
+      - '--tag=gcr.io/$PROJECT_ID/youtube-ai-saas:$COMMIT_SHA'
+      - '--tag=gcr.io/$PROJECT_ID/youtube-ai-saas:latest'
       - '.'
     timeout: '600s'
 
-  # Step 2: Push the image to Container Registry
+  # Step 2: Push the image
   - name: 'gcr.io/cloud-builders/docker'
-    args: 
-      - 'push'
-      - 'gcr.io/$PROJECT_ID/youtube-analytics-saas:$COMMIT_SHA'
+    args: ['push', 'gcr.io/$PROJECT_ID/youtube-ai-saas:$COMMIT_SHA']
 
   - name: 'gcr.io/cloud-builders/docker'
-    args: 
-      - 'push'
-      - 'gcr.io/$PROJECT_ID/youtube-analytics-saas:latest'
+    args: ['push', 'gcr.io/$PROJECT_ID/youtube-ai-saas:latest']
 
-  # Step 3: Deploy to Cloud Run
+  # Step 3: Deploy to Cloud Run (with secrets + vpc connector + service account)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
       - 'run'
       - 'deploy'
-      - 'youtube-analytics-saas'
-      - '--image=gcr.io/$PROJECT_ID/youtube-analytics-saas:$COMMIT_SHA'
-      - '--region=us-central1'
+      - 'youtube-ai-saas'
+      - '--image=gcr.io/$PROJECT_ID/youtube-ai-saas:$COMMIT_SHA'
+      - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--memory=1Gi'
@@ -40,36 +33,32 @@ steps:
       - '--max-instances=10'
       - '--timeout=300s'
       - '--concurrency=100'
-      - '--set-env-vars=NODE_ENV=production,NEXT_TELEMETRY_DISABLED=1'
       - '--port=3000'
+      - '--service-account=youtube-ai-saas-run@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--vpc-connector=youtube-ai-saas-connector'
+      - '--set-secrets=DATABASE_URL=database-url:latest'
+      - '--set-secrets=NEXTAUTH_SECRET=nextauth-secret:latest'
+      - '--set-secrets=YOUTUBE_API_KEY=youtube-api-key:latest'
+      - '--set-secrets=SENDGRID_API_KEY=sendgrid-api-key:latest'
+      - '--set-env-vars=NODE_ENV=production,NEXT_TELEMETRY_DISABLED=1'
     timeout: '600s'
 
-# Store images in Container Registry
 images:
-  - 'gcr.io/$PROJECT_ID/youtube-analytics-saas:$COMMIT_SHA'
-  - 'gcr.io/$PROJECT_ID/youtube-analytics-saas:latest'
+  - 'gcr.io/$PROJECT_ID/youtube-ai-saas:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/youtube-ai-saas:latest'
 
-# Build configuration options
 options:
-  # Use higher performance machine type for faster builds
   machineType: 'E2_HIGHCPU_8'
-  
-  # Disk size for build (increase if needed)
   diskSizeGb: 100
-  
-  # Enable logging
   logging: CLOUD_LOGGING_ONLY
 
-# Timeout for entire build process
 timeout: '1200s'
 
-# Substitutions (can be overridden)
 substitutions:
   _REGION: 'us-central1'
-  _SERVICE_NAME: 'youtube-analytics-saas'
+  _SERVICE_NAME: 'youtube-ai-saas'
 
-# Tags for build tracking
 tags:
-  - 'youtube-analytics'
+  - 'youtube-ai'
   - 'nextjs'
   - 'cloud-run'

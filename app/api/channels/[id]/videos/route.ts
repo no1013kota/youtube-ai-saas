@@ -8,7 +8,7 @@ import {
   formatVideoListItem,
   handleApiError
 } from '@/lib/api/responseFormatter';
-import { enforceProTierMiddleware } from '@/lib/middleware/pro-tier';
+import { proTierCheck } from '@/src/lib/middleware/proTierCheck';
 
 const prisma = new PrismaClient();
 
@@ -36,7 +36,7 @@ export async function GET(
     const query = validationResult.data;
     
     // Check Pro tier restrictions
-    const proError = await enforceProTierMiddleware(query, request, 'videos');
+    const proError = await proTierCheck(query, request, 'videos');
     if (proError) {
       return proError;
     }

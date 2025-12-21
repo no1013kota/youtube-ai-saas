@@ -7,7 +7,13 @@ import {
   formatChannelListItem,
   handleApiError
 } from '@/lib/api/responseFormatter';
-import { enforceProTierMiddleware } from '@/lib/middleware/pro-tier';
+import { proTierCheck } from '@/src/lib/middleware/proTierCheck';
+import { 
+  buildChannelWhereClause,
+  buildChannelOrderBy,
+  executeHashtagAndQuery,
+  parseHashtags
+} from '@/src/lib/api/proQueryBuilder';
 
 const prisma = new PrismaClient();
 
@@ -31,47 +37,19 @@ export async function GET(request: NextRequest) {
     const query = validationResult.data;
     
     // Check Pro tier restrictions
-    const proError = await enforceProTierMiddleware(query, request, 'channels');
+    const proError = await proTierCheck(query, request, 'channels');
     if (proError) {
       return proError;
     }
     
-    // Build where clause
-    const where: any = {};
-    if (query.q) {
-      where.OR = [
-        { title: { contains: query.q, mode: 'insensitive' } },
-        { handle: { contains: query.q, mode: 'insensitive' } },
-      ];
-    }
-    if (query.country) {
-      where.country_code = query.country;
-    }
-    if (query.category) {
-      where.metrics = { primary_category_id: query.category };
-    }
-    if (query.min_subscribers || query.max_subscribers) {
-      const subscriberFilter: any = {};
-      if (query.min_subscribers) subscriberFilter.gte = BigInt(query.min_subscribers);
-      if (query.max_subscribers) subscriberFilter.lte = BigInt(query.max_subscribers);
-      where.metrics = { ...where.metrics, subscriber_count: subscriberFilter };
-    }
+    // Build where clause using Pro query builder
+    const where = buildChannelWhereClause(query);
     
-    // Build orderBy
-    const orderBy: any[] = [];
-    switch (query.sort) {
-      case 'subscriber_count':
-        orderBy.push({ metrics: { subscriber_count: query.order } });
-        break;
-      case 'view_count':
-        orderBy.push({ metrics: { view_count: query.order } });
-        break;
-      case 'video_count':
-        orderBy.push({ metrics: { video_count: query.order } });
-        break;
-      default:
-        orderBy.push({ metrics: { subscriber_count: query.order } });
-    }
+    // Build orderBy using Pro query builder
+    const orderBy = buildChannelOrderBy(query.sort, query.order);
+    
+    // Parse hashtags for AND logic
+    const hashtags = parseHashtags(query.hashtags);
     
     // Handle pagination
     let cursor: any;
@@ -80,14 +58,16 @@ export async function GET(request: NextRequest) {
       cursor = { id: decoded };
     }
     
-    // Fetch channels
-    const channels = await prisma.channel.findMany({
+    // Fetch channels using hashtag AND query if needed
+    const channels = await executeHashtagAndQuery(
+      prisma,
       where,
+      hashtags,
       orderBy,
-      take: query.limit + 1,
-      ...(cursor && { cursor, skip: 1 }),
-      include: { metrics: true },
-    });
+      query.limit + 1,
+      cursor,
+      cursor ? 1 : undefined
+    );
     
     // Handle pagination
     const hasNext = channels.length > query.limit;
