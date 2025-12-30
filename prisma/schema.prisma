@@ -69,20 +69,18 @@ model ChannelMetrics {
   primary_category       Category? @relation(fields: [primary_category_id], references: [id])
 
   // Performance indexes for dashboard sorting and Pro filtering
-  @@index([subscriber_count])        // Dashboard sorting
-  @@index([view_count])             // Dashboard sorting
-  @@index([video_count])            // Dashboard sorting
-  @@index([rate_subscribers_30d])   // Pro growth filtering
-  @@index([est_revenue_30d])        // Pro revenue filtering
-  @@index([primary_category_id])    // Pro category filtering
-  @@index([is_shorts_channel])      // Pro content type filtering
-  @@index([calculated_at])          // Freshness verification
-  @@index([subscriber_count, view_count])  // Multi-column dashboard sorting
-  @@index([rate_subscribers_30d, est_revenue_30d])  // Combined Pro filtering
-  @@index([subscriber_count(sort: Desc)])    // Optimized descending subscriber sort
-  @@index([view_count(sort: Desc)])         // Optimized descending view sort
-  @@index([primary_category_id, subscriber_count(sort: Desc)]) // Category + subscriber sorting
-  @@index([is_shorts_channel, subscriber_count(sort: Desc)]) // Shorts filter + subscriber sorting
+  @@index([subscriber_count(sort: Desc)], map: "idx_metrics_subscriber_desc")
+  @@index([view_count(sort: Desc)], map: "idx_metrics_view_desc")
+  @@index([video_count], map: "idx_metrics_video_count")
+  @@index([rate_subscribers_30d], map: "idx_metrics_rate_subs")
+  @@index([est_revenue_30d], map: "idx_metrics_revenue")
+  @@index([primary_category_id], map: "idx_metrics_category")
+  @@index([is_shorts_channel], map: "idx_metrics_shorts")
+  @@index([calculated_at], map: "idx_metrics_calc_at")
+  @@index([subscriber_count, view_count], map: "idx_metrics_subs_views")
+  @@index([rate_subscribers_30d, est_revenue_30d], map: "idx_metrics_growth_rev")
+  @@index([primary_category_id, subscriber_count(sort: Desc)], map: "idx_metrics_cat_subs")
+  @@index([is_shorts_channel, subscriber_count(sort: Desc)], map: "idx_metrics_shorts_subs")
   
   @@map("channel_metrics")
 }
@@ -128,15 +126,12 @@ model Video {
   category        Category? @relation(fields: [category_id], references: [id])
 
   // Performance indexes for video queries
-  @@index([channel_id, published_at]) // Channel video timeline
-  @@index([published_at])             // Global video timeline
-  @@index([category_id])              // Category-based filtering
-  @@index([is_short])                 // Shorts vs regular videos
-  @@index([view_count])               // Popular videos
-  @@index([channel_id, published_at(sort: Desc)]) // Optimized channel video timeline
-  @@index([view_count(sort: Desc)])   // Optimized popular video sorting
-  @@index([published_at(sort: Desc)]) // Optimized chronological sorting
-  @@index([channel_id, view_count(sort: Desc)]) // Channel's most popular videos
+  @@index([channel_id, published_at(sort: Desc)], map: "idx_videos_channel_pub_desc")
+  @@index([published_at(sort: Desc)], map: "idx_videos_pub_desc")
+  @@index([category_id], map: "idx_videos_category")
+  @@index([is_short], map: "idx_videos_is_short")
+  @@index([view_count(sort: Desc)], map: "idx_videos_view_desc")
+  @@index([channel_id, view_count(sort: Desc)], map: "idx_videos_channel_view_desc")
   
   @@map("videos")
 }
@@ -227,8 +222,7 @@ model Favorite {
   channel    Channel  @relation(fields: [channel_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, channel_id])
-  @@index([user_id, created_at])    // User's favorites chronologically sorted
-  @@index([user_id, created_at(sort: Desc)]) // Optimized user favorites by newest first
-  @@index([channel_id])             // Channel popularity by favorite count
+  @@index([user_id, created_at(sort: Desc)], map: "idx_favorites_user_created_desc")
+  @@index([channel_id], map: "idx_favorites_channel")
   @@map("favorites")
 }

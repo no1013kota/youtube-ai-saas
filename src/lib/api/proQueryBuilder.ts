@@ -4,7 +4,7 @@
  */
 
 import { PrismaClient, Prisma } from '@prisma/client';
-import { ChannelsQuery, VideosQuery } from '@/lib/types/api';
+import { ChannelsQuery, VideosQuery } from '@/types/api';
 
 /**
  * Build Prisma where clause for Pro channel filters

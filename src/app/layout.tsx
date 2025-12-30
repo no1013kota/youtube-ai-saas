@@ -1,14 +1,13 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import { AppHeader } from '@/components/layout/AppHeader'
 import { SessionProvider } from '@/components/providers/SessionProvider'
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'YouTube AI SaaS',
-  description: 'AI-powered YouTube analytics and insights platform',
+  title: 'YouTube Analytics SaaS',
+  description: 'Comprehensive YouTube channel analytics and competitive research platform',
 }
 
 export default function RootLayout({
@@ -20,8 +19,7 @@ export default function RootLayout({
     <html lang="en" className={inter.className}>
       <body className="min-h-screen bg-gray-50 text-gray-900">
         <SessionProvider>
-          <AppHeader />
-          <main>{children}</main>
+          {children}
         </SessionProvider>
       </body>
     </html>

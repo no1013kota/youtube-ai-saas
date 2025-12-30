@@ -5,7 +5,7 @@
 
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { PRO_FEATURES, ProFeature, ChannelsQuery, VideosQuery } from '@/lib/types/api';
+import { PRO_FEATURES, ProFeature, ChannelsQuery, VideosQuery } from '@/types/api';
 import { formatProRequiredError } from '@/lib/api/responseFormatter';
 
 // Session interface matching NextAuth with plan_type

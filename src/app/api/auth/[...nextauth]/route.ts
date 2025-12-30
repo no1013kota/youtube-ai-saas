@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import { NextRequest } from 'next/server'
-import { getRateLimiter, getClientIP } from '@/src/lib/middleware/rateLimiter'
+import { getRateLimiter, getClientIP } from '@/lib/middleware/rateLimiter'
 
 const prisma = new PrismaClient()
 

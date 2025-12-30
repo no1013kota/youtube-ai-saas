@@ -1,3 +1,5 @@
+'use client'
+
 import type { ChannelWithMetrics } from '@/types/components'
 import { MetricCard } from '../ui/MetricCard'
 

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { useFavorites } from '@/lib/hooks/useFavorites'
+import { useFavorites } from '@/hooks/useFavorites'
 
 interface FavoriteButtonProps {
   channelId: string

@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getRateLimiter, getClientIP } from '@/src/lib/middleware/rateLimiter';
+import { getRateLimiter, getClientIP } from '@/lib/middleware/rateLimiter';
 import { z } from 'zod';
 
 // Contact form validation schema

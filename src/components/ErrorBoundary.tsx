@@ -6,7 +6,7 @@
 'use client';
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
-import { logger } from '@/src/lib/logger';
+import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;

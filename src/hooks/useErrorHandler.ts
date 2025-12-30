@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { logger } from '@/src/lib/logger';
+import { logger } from '@/lib/logger';
 
 export interface ErrorDetails {
   title: string;
